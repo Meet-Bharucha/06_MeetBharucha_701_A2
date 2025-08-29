@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Leave Applications</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="row">
+      <h2 style="flex:1">Leave Applications</h2>
+      <button class="btn" onclick="logout()">Logout</button>
+    </div>
+    <a class="link" href="/profile.html">← Back to Profile</a>
+
+    <div class="card">
+      <form id="leaveForm">
+        <label>Date</label>
+        <input type="date" id="date" required />
+        <label>Reason</label>
+        <textarea id="reason" rows="3" required></textarea>
+        <button class="btn" type="submit">Apply</button>
+      </form>
+      <div id="formMsg" class="small"></div>
+    </div>
+
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "/login.html";
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "/login.html";
+    }
+
+    async function loadLeaves() {
+      const res = await fetch("/api/leave", {
+        headers: { Authorization: "Bearer " + token }
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        $("#list").html(`<p class="small">${data.message || "Failed to load"}</p>`);
+        return;
+      }
+      if (!data.length) {
+        $("#list").html(`<p>No leave applications yet.</p>`);
+        return;
+      }
+      $("#list").html(
+        data.map(l => `
+          <div class="card">
+            <p><b>Date:</b> ${new Date(l.date).toDateString()}</p>
+            <p><b>Reason:</b> ${l.reason}</p>
+            <p><b>Status (grant):</b> ${l.grant}</p>
+            <p class="small">Applied: ${new Date(l.createdAt).toLocaleString()}</p>
+          </div>
+        `).join("")
+      );
+    }
+
+    $("#leaveForm").on("submit", async function(e) {
+      e.preventDefault();
+      $("#formMsg").text("");
+      const body = {
+        date: $("#date").val(),
+        reason: $("#reason").val().trim()
+      };
+      try {
+        const res = await fetch("/api/leave", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token
+          },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Failed to apply");
+        $("#leaveForm")[0].reset();
+        loadLeaves();
+      } catch (err) {
+        $("#formMsg").text(err.message);
+      }
+    });
+
+    loadLeaves();
+  </script>
+</body>
+</html>

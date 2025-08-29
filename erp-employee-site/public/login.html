@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Employee Login</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h2>Employee Login</h2>
+    <div class="card">
+      <form id="loginForm">
+        <label>Employee ID</label>
+        <input type="text" id="empId" required />
+        <label>Password</label>
+        <input type="password" id="password" required />
+        <button class="btn" type="submit">Login</button>
+      </form>
+      <div id="msg" class="small"></div>
+    </div>
+  </div>
+
+  <script>
+    // If already logged in, jump to profile
+    if (localStorage.getItem("token")) {
+      window.location.href = "/profile.html";
+    }
+
+    $("#loginForm").on("submit", async function (e) {
+      e.preventDefault();
+      $("#msg").text("");
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            empId: $("#empId").val().trim(),
+            password: $("#password").val()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Login failed");
+        localStorage.setItem("token", data.token);
+        window.location.href = "/profile.html";
+      } catch (err) {
+        $("#msg").text(err.message);
+      }
+    });
+  </script>
+</body>
+</html>

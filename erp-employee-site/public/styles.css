@@ -1,0 +1,8 @@
+body { font-family: system-ui, Arial; margin: 2rem; }
+.container { max-width: 640px; margin: auto; }
+input, button, textarea { padding: .6rem; margin: .4rem 0; width: 100%; }
+.card { border: 1px solid #ddd; border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+.row { display: flex; gap: 1rem; align-items: center; }
+.btn { cursor: pointer; }
+.link { margin-top: 1rem; display: inline-block; }
+.small { font-size: .9rem; color: #666; }

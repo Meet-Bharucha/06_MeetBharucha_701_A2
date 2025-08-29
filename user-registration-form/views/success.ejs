@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Registration Success</title>
+</head>
+<body>
+  <h1>Submitted Details</h1>
+  <table border="1" cellpadding="10">
+    <tr><td>Username</td><td><%= data.username %></td></tr>
+    <tr><td>Email</td><td><%= data.email %></td></tr>
+    <tr><td>Gender</td><td><%= data.gender %></td></tr>
+    <tr><td>Hobbies</td><td><%= Array.isArray(data.hobbies) ? data.hobbies.join(', ') : data.hobbies %></td></tr>
+    <tr>
+      <td>Profile Picture</td>
+      <td>
+        <% if (files.profilePic) { %>
+          <img src="/uploads/<%= files.profilePic %>" width="100"/><br/>
+          <a href="/download/<%= files.profilePic %>">Download</a>
+        <% } %>
+      </td>
+    </tr>
+    <tr>
+      <td>Other Pictures</td>
+      <td>
+        <% files.otherPics.forEach(pic => { %>
+          <img src="/uploads/<%= pic %>" width="100"/><br/>
+          <a href="/download/<%= pic %>">Download</a><br/>
+        <% }) %>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

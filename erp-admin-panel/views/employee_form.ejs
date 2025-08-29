@@ -1,0 +1,7 @@
+<form method="POST" action="<%= employee._id ? '/employees/' + employee._id : '/employees' %>">
+  <input name="name" placeholder="Name" value="<%= employee.name || '' %>" required>
+  <input name="email" placeholder="Email" value="<%= employee.email || '' %>" required>
+  <input name="salary" placeholder="Salary" value="<%= employee.salary || '' %>" required>
+  <button><%= employee._id ? 'Update' : 'Create' %></button>
+  <% if (error) { %><p style="color:red;"><%= error %></p><% } %>
+</form>

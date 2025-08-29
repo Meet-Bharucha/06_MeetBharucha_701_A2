@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>User Registration</title>
+</head>
+<body>
+  <h1>User Registration Form</h1>
+
+  <% if (errors.length > 0) { %>
+    <ul style="color: red;">
+      <% errors.forEach(error => { %>
+        <li><%= error.msg %></li>
+      <% }) %>
+    </ul>
+  <% } %>
+
+  <form action="/" method="POST" enctype="multipart/form-data">
+    <label>Username:</label>
+    <input type="text" name="username" value="<%= data.username || '' %>"/><br/>
+
+    <label>Password:</label>
+    <input type="password" name="password"/><br/>
+
+    <label>Confirm Password:</label>
+    <input type="password" name="confirmPassword"/><br/>
+
+    <label>Email:</label>
+    <input type="email" name="email" value="<%= data.email || '' %>"/><br/>
+
+    <label>Gender:</label>
+    <input type="radio" name="gender" value="Male" <%= data.gender === 'Male' ? 'checked' : '' %>/> Male
+    <input type="radio" name="gender" value="Female" <%= data.gender === 'Female' ? 'checked' : '' %>/> Female<br/>
+
+    <label>Hobbies:</label>
+    <input type="checkbox" name="hobbies" value="Reading" <%= (data.hobbies || []).includes('Reading') ? 'checked' : '' %>/> Reading
+    <input type="checkbox" name="hobbies" value="Sports" <%= (data.hobbies || []).includes('Sports') ? 'checked' : '' %>/> Sports
+    <input type="checkbox" name="hobbies" value="Music" <%= (data.hobbies || []).includes('Music') ? 'checked' : '' %>/> Music<br/>
+
+    <label>Upload Profile Pic:</label>
+    <input type="file" name="profilePic"/><br/>
+
+    <label>Upload Other Pics:</label>
+    <input type="file" name="otherPics" multiple/><br/>
+
+    <button type="submit">Register</button>
+  </form>
+</body>
+</html>

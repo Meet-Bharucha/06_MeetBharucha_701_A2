@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - Shopping Cart</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container py-4">
+
+  <h1 class="mb-4 text-center">⚙️ Admin Dashboard</h1>
+
+  <!-- Navigation Tabs -->
+  <ul class="nav nav-tabs mb-4" id="adminTabs">
+    <li class="nav-item">
+      <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#categories">Categories</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#products">Products</button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- Categories Section -->
+    <div class="tab-pane fade show active" id="categories">
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">Add Category</div>
+        <div class="card-body">
+          <form id="categoryForm" class="row g-3">
+            <div class="col-md-6 form-floating">
+              <input type="text" id="catName" class="form-control" placeholder="Category Name" required>
+              <label for="catName">Category Name</label>
+            </div>
+            <div class="col-md-6 form-floating">
+              <select id="parentCat" class="form-select">
+                <option value="">No Parent (Main Category)</option>
+              </select>
+              <label for="parentCat">Parent Category</label>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary w-100">Add Category</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <h3>📂 Categories</h3>
+      <table class="table table-striped table-hover" id="categoryTable">
+        <thead class="table-dark">
+          <tr>
+            <th>Name</th>
+            <th>Parent</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Products Section -->
+    <div class="tab-pane fade" id="products">
+      <div class="card mb-4">
+        <div class="card-header bg-success text-white">Add Product</div>
+        <div class="card-body">
+          <form id="productForm" class="row g-3">
+            <div class="col-md-4 form-floating">
+              <input type="text" id="prodName" class="form-control" placeholder="Product Name" required>
+              <label for="prodName">Product Name</label>
+            </div>
+            <div class="col-md-4 form-floating">
+              <input type="number" id="prodPrice" class="form-control" placeholder="Price" required>
+              <label for="prodPrice">Price (₹)</label>
+            </div>
+            <div class="col-md-4 form-floating">
+              <select id="prodCat" class="form-select" required></select>
+              <label for="prodCat">Select Category</label>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-success w-100">Add Product</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <h3>📦 Products</h3>
+      <table class="table table-striped table-hover" id="productTable">
+        <thead class="table-dark">
+          <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Category</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function loadCategories() {
+      const res = await fetch("/categories");
+      const cats = await res.json();
+
+      const parentCat = document.getElementById("parentCat");
+      const prodCat = document.getElementById("prodCat");
+      parentCat.innerHTML = '<option value="">No Parent (Main Category)</option>';
+      prodCat.innerHTML = '<option value="">Select Category</option>';
+
+      cats.forEach(c => {
+        parentCat.innerHTML += `<option value="${c._id}">${c.name}</option>`;
+        prodCat.innerHTML += `<option value="${c._id}">${c.name}</option>`;
+      });
+
+      const tbody = document.querySelector("#categoryTable tbody");
+      tbody.innerHTML = "";
+      cats.forEach(c => {
+        const parent = cats.find(p => p._id === c.parentId);
+        tbody.innerHTML += `<tr><td>${c.name}</td><td>${parent ? parent.name : "-"}</td></tr>`;
+      });
+    }
+
+    async function loadProducts() {
+      const res = await fetch("/categories");
+      const cats = await res.json();
+
+      let allProds = [];
+      for (let cat of cats) {
+        const res = await fetch(`/products/${cat._id}`);
+        const prods = await res.json();
+        allProds.push(...prods);
+      }
+
+      const tbody = document.querySelector("#productTable tbody");
+      tbody.innerHTML = "";
+      allProds.forEach(p => {
+        const cat = cats.find(c => c._id === p.categoryId);
+        tbody.innerHTML += `<tr><td>${p.name}</td><td>₹${p.price}</td><td>${cat ? cat.name : "Unknown"}</td></tr>`;
+      });
+    }
+
+    document.getElementById("categoryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("catName").value;
+      const parentId = document.getElementById("parentCat").value || null;
+      await fetch("/admin/category", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, parentId })
+      });
+      e.target.reset();
+      loadCategories();
+    });
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("prodName").value;
+      const price = document.getElementById("prodPrice").value;
+      const categoryId = document.getElementById("prodCat").value;
+      await fetch("/admin/product", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, price, categoryId })
+      });
+      e.target.reset();
+      loadProducts();
+    });
+
+    loadCategories();
+    loadProducts();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
